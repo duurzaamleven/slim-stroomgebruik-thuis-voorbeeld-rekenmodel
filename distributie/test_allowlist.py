@@ -87,3 +87,22 @@ def test_top_level_imports_ziet_een_scipy_import(tmp_path):
     assert "scipy" not in TOEGESTANE_MODULES, (
         "scipy staat op de allowlist: dan zou test_allowlist_dekt_alle_imports_in_kern "
         "een scipy-import in kern/ juist NIET meer vangen")
+
+
+#: ``kanalen/`` lezen antwoorden van open bronnen uit en moeten, net als de
+#: kern, in een browser-worker kunnen draaien: dezelfde allowlist, plus ``re``
+#: (postcodes, WKT) en de kern zelf (voor ``PVVeld``). Geen netwerk: ophalen
+#: doet de schil.
+TOEGESTANE_MODULES_KANALEN = TOEGESTANE_MODULES | {"re", "kern"}
+
+
+def test_allowlist_dekt_alle_imports_in_kanalen():
+    """Elke absolute import in kanalen/*.py moet in TOEGESTANE_MODULES_KANALEN staan."""
+    kanalen = kernmap().parent / "kanalen"
+    bestanden = sorted(kanalen.glob("*.py"))
+    assert bestanden, f"geen .py-bestanden gevonden in {kanalen}"
+    overtredingen = {b.name: verboden for b in bestanden
+                     if (verboden := _top_level_imports(b) - TOEGESTANE_MODULES_KANALEN)}
+    assert not overtredingen, (
+        "deze bestanden in kanalen/ importeren iets buiten de allowlist "
+        f"(zie distributie/test_allowlist.py): {overtredingen}")
