@@ -65,7 +65,8 @@ Nuttige CLI-opties (zie `python -m schil.cli --help`): `--datapakketten PAD`, `-
 voorbeeldrekenmodel/
 ├── kern/            de rekenkern: simuleer(invoer) -> uitvoer, en verder niets
 ├── pakketten/       MINIMAAL TESTFIXTURE (twee weken, geen realistische pieken) + manifest
-├── schil/           één referentieschil (CLI) die de kern van buitenaf aanstuurt
+├── kanalen/         van het antwoord van een open bron (adres, BAG, 3D-BAG) naar een grootheid
+├── schil/           referentieschillen: de CLI die de kern aanstuurt, en adres.py voor de kanalen
 ├── distributie/     allowlist + test die de afhankelijkheden van kern/ bewaakt
 └── tests/           pytest
 ```
@@ -82,6 +83,21 @@ gelijk aan `scipy.interpolate.RBFInterpolator` in zijn standaardinstelling,
 maar zonder de `scipy`-afhankelijkheid). `scipy` staat wél in
 `requirements-dev.txt`: uitsluitend om die gelijkheid in `tests/test_geo.py`
 te toetsen, nooit als kernafhankelijkheid.
+
+## Van adres naar invoer
+
+`kanalen/` laat zien hoe een schil twee grootheden uit het behoefteplan kan vullen vanuit het
+adres: `locatie_lat_lon` (PDOK Locatieserver) en `dakoriëntatie` (BAG en 3D-BAG, met de
+dakvlakken, de ruimte voor panelen en kant-en-klare `PVVeld`-en). Net als de kern zonder netwerk:
+`kanalen/` geeft het verzoek en leest het antwoord uit, de schil haalt op. Alle drie de bronnen
+staan CORS toe, dus in de browser werkt `fetch` rechtstreeks.
+
+```bash
+python -m schil.adres --postcode 1234AB --huisnummer 1 --panelen 10
+```
+
+Ervaringen, valkuilen en welke bronnen níet in de browser kunnen (EP-Online, EAN-codeboek):
+[`documentatie/adres-en-pandgegevens.md`](documentatie/adres-en-pandgegevens.md).
 
 ## Rekenen met een heel jaar echt weer
 
